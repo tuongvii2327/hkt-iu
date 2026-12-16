@@ -1,0 +1,106 @@
+name: delete-tags
+
+# Deletes EVERY tag of this repo from one runner, in small batches with pauses (GitHub throttles
+# pushes that come too close together). Safe to re-run: it lists the tags left and goes on.
+# After `max_hours` it starts itself again (chain = true), so the 6 h job limit is not a problem.
+# dry_run = true: only lists the tags and tests the push permission (nothing is deleted).
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = delete nothing, only count and test the push"
+        default: "true"
+      batch:
+        description: "tags deleted per push"
+        default: "100"
+      pause_s:
+        description: "seconds to wait between pushes"
+        default: "200"
+      max_hours:
+        description: "stop starting new pushes after this many hours (then chain)"
+        default: "4.8"
+      chain:
+        description: "start a new run when time is up and tags are left"
+        default: "true"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: delete-tags
+  cancel-in-progress: false
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      DRY: ${{ inputs.dry_run }}
+      BATCH: ${{ inputs.batch }}
+      PAUSE: ${{ inputs.pause_s }}
+      MAX_H: ${{ inputs.max_hours }}
+      CHAIN: ${{ inputs.chain }}
+    steps:
+      - name: Delete tags in batches
+        shell: bash
+        run: |
+          set -u
+          git init -q work && cd work
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          START=$(date +%s)
+          LIMIT=$(awk -v h="$MAX_H" 'BEGIN{printf "%d", h*3600}')
+
+          echo "listing tags..."
+          git ls-remote --tags "$URL" | awk '{print $2}' | grep -v '\^{}$' > ../tags.txt || true
+          TOTAL=$(wc -l < ../tags.txt)
+          echo "tags on remote: $TOTAL ($(( $(date +%s) - START )) s to list)"
+          if [ "$TOTAL" -eq 0 ]; then echo "no tags left: done"; exit 0; fi
+          head -n 2 ../tags.txt; tail -n 2 ../tags.txt
+
+          if [ "$DRY" = "true" ]; then
+            echo "dry run: testing a push of 5 deletions (nothing is deleted)"
+            REFS=$(head -n 5 ../tags.txt | sed 's/^/:/' | tr '\n' ' ')
+            git push --dry-run "$URL" $REFS && echo "dry run OK: push permission works"
+            exit 0
+          fi
+
+          DONE=0
+          while [ "$DONE" -lt "$TOTAL" ]; do
+            NOW=$(( $(date +%s) - START ))
+            if [ "$NOW" -ge "$LIMIT" ]; then
+              echo "time limit reached after $NOW s, deleted $DONE of $TOTAL in this run"
+              if [ "$CHAIN" = "true" ]; then
+                echo "starting the next run"
+                gh workflow run delete-tags.yml --repo "$REPO" --ref "${GITHUB_REF_NAME}" \
+                  -f dry_run=false -f batch="$BATCH" -f pause_s="$PAUSE" -f max_hours="$MAX_H" -f chain=true
+              fi
+              exit 0
+            fi
+            REFS=$(sed -n "$((DONE + 1)),$((DONE + BATCH))p" ../tags.txt | sed 's/^/:/' | tr '\n' ' ')
+            ok=0
+            for try in 1 2 3 4 5 6; do
+              OUT=$(git push "$URL" $REFS 2>&1); RC=$?
+              if [ "$RC" -eq 0 ]; then ok=1; break; fi
+              # a tag that is already gone is fine; any other error is a real failure
+              REAL=$(echo "$OUT" | grep -iE 'error|rejected|denied|rate|abuse|fatal' | grep -viE 'does not exist|failed to push some refs' || true)
+              if [ -z "$REAL" ]; then ok=1; break; fi
+              echo "push failed (try $try): $(echo "$REAL" | head -n 2)"
+              sleep $(( 60 * try ))
+            done
+            if [ "$ok" -ne 1 ]; then echo "giving up after 6 tries at tag index $DONE"; exit 1; fi
+            DONE=$(( DONE + BATCH )); [ "$DONE" -gt "$TOTAL" ] && DONE=$TOTAL
+            echo "$(date +%H:%M:%S) deleted $DONE / $TOTAL"
+            sleep "$PAUSE"
+          done
+
+          echo "checking what is left..."
+          LEFT=$(git ls-remote --tags "$URL" | grep -vc '\^{}$' || true)
+          echo "tags left on remote: $LEFT"
+          if [ "$LEFT" -gt 0 ] && [ "$CHAIN" = "true" ]; then
+            gh workflow run delete-tags.yml --repo "$REPO" --ref "${GITHUB_REF_NAME}" \
+              -f dry_run=false -f batch="$BATCH" -f pause_s="$PAUSE" -f max_hours="$MAX_H" -f chain=true
+          fi
