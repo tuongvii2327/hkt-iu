@@ -1,0 +1,145 @@
+[
+  {
+    "id": "raw-s2-g25",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-tile10",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "tile_frac": 0.1
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-tile20",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "tile_frac": 0.2
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-wide",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "wide_disks": true
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-decay95",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_compression_failure_decay_ratio": 0.95
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-decay80",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_compression_failure_decay_ratio": 0.8
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-fail20",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_max_conseq_failed_attempts": 20
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-fail100",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_max_conseq_failed_attempts": 100
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-sfrac2",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_small_frac": 0.2
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-sfrac8",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "sp_small_frac": 0.8
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-f24ex70",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.05,
+      "sp_expl_frac": 0.7
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  },
+  {
+    "id": "raw-s2-tile10wide",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "tile_frac": 0.1,
+      "wide_disks": true
+    },
+    "why": "user 18/12: deeper search round 2 (s1a flat) on raw half A"
+  }
+]
