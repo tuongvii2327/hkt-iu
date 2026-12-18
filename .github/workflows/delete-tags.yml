@@ -1,6 +1,6 @@
 name: delete-tags
 
-# Deletes EVERY tag of this repo from one runner, in small batches with pauses (GitHub throttles
+# Deletes every tag of this repo (except those matching `keep`) from one runner, in small batches with pauses (GitHub throttles
 # pushes that come too close together). Safe to re-run: it lists the tags left and goes on.
 # After `max_hours` it starts itself again (chain = true), so the 6 h job limit is not a problem.
 # dry_run = true: only lists the tags and tests the push permission (nothing is deleted).
@@ -23,6 +23,9 @@ on:
       chain:
         description: "start a new run when time is up and tags are left"
         default: "true"
+      keep:
+        description: "regex (grep -E) of tag names NOT to delete, e.g. /valx/|^refs/tags/gq/_m/ ; empty = delete all"
+        default: ""
 
 permissions:
   contents: write
@@ -44,6 +47,7 @@ jobs:
       PAUSE: ${{ inputs.pause_s }}
       MAX_H: ${{ inputs.max_hours }}
       CHAIN: ${{ inputs.chain }}
+      KEEP: ${{ inputs.keep }}
     steps:
       - name: Delete tags in batches
         shell: bash
@@ -55,7 +59,9 @@ jobs:
           LIMIT=$(awk -v h="$MAX_H" 'BEGIN{printf "%d", h*3600}')
 
           echo "listing tags..."
-          git ls-remote --tags "$URL" | awk '{print $2}' | grep -v '\^{}$' > ../tags.txt || true
+          git ls-remote --tags "$URL" | awk '{print $2}' | grep -v '\^{}$' > ../all_tags.txt || true
+          if [ -n "$KEEP" ]; then grep -Ev -- "$KEEP" ../all_tags.txt > ../tags.txt || true; else cp ../all_tags.txt ../tags.txt; fi
+          echo "kept by '$KEEP': $(( $(wc -l < ../all_tags.txt) - $(wc -l < ../tags.txt) ))"
           TOTAL=$(wc -l < ../tags.txt)
           echo "tags on remote: $TOTAL ($(( $(date +%s) - START )) s to list)"
           if [ "$TOTAL" -eq 0 ]; then echo "no tags left: done"; exit 0; fi
@@ -76,7 +82,7 @@ jobs:
               if [ "$CHAIN" = "true" ]; then
                 echo "starting the next run"
                 gh workflow run delete-tags.yml --repo "$REPO" --ref "${GITHUB_REF_NAME}" \
-                  -f dry_run=false -f batch="$BATCH" -f pause_s="$PAUSE" -f max_hours="$MAX_H" -f chain=true
+                  -f dry_run=false -f batch="$BATCH" -f pause_s="$PAUSE" -f max_hours="$MAX_H" -f chain=true -f keep="$KEEP"
               fi
               exit 0
             fi
@@ -102,5 +108,5 @@ jobs:
           echo "tags left on remote: $LEFT"
           if [ "$LEFT" -gt 0 ] && [ "$CHAIN" = "true" ]; then
             gh workflow run delete-tags.yml --repo "$REPO" --ref "${GITHUB_REF_NAME}" \
-              -f dry_run=false -f batch="$BATCH" -f pause_s="$PAUSE" -f max_hours="$MAX_H" -f chain=true
+              -f dry_run=false -f batch="$BATCH" -f pause_s="$PAUSE" -f max_hours="$MAX_H" -f chain=true -f keep="$KEEP"
           fi
