@@ -18,6 +18,7 @@ STRATEGY_MODULES = {
     "tile": "tile",
     "rows": "rows",
     "layered": "layered",
+    "auto": "auto",
 }
 
 

@@ -1,0 +1,25 @@
+{
+  "note": "Options of strategy auto per detected group (nesting_core/strategies/auto.py). Every entry is a strip option set picked on the group's own val split (never on raw). crescent and notch: tuning not finished (18/12), they use the garment options until their own best config is known.",
+  "groups": {
+    "garment": {
+      "id": "garment-v2t0-sr85-t3-free-ex80",
+      "source": "ketqua_g25/tong-hop-w-vi.md garment: best val and test (test 0.8377, S 0.8113)",
+      "options": {"tries": 3, "prebuffer": true, "b_frac": 0.02, "sp_expl_frac": 0.8, "start_ratio": 0.85}
+    },
+    "crescent": {
+      "id": "garment-v2t0-sr85-t3-free-ex80",
+      "source": "placeholder: crescent tuning running (plan 3.3 stage C)",
+      "options": {"tries": 3, "prebuffer": true, "b_frac": 0.02, "sp_expl_frac": 0.8, "start_ratio": 0.85}
+    },
+    "notch": {
+      "id": "garment-v2t0-sr85-t3-free-ex80",
+      "source": "placeholder: notch tuning running (plan 3.3 stage C)",
+      "options": {"tries": 3, "prebuffer": true, "b_frac": 0.02, "sp_expl_frac": 0.8, "start_ratio": 0.85}
+    },
+    "other": {
+      "id": "g25",
+      "source": "configs/labels/configs.json g25",
+      "options": {"angle_step": 90, "tries": 3, "prebuffer": true, "b_frac": 0.02, "sp_expl_frac": 0.9}
+    }
+  }
+}
