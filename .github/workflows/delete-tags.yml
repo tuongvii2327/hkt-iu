@@ -1,6 +1,6 @@
 # Delete queue result tags whose rows were already collected (list written by tools/groups/tag_cleanup.py).
-# Runs on a push of configs/groups/tag_cleanup/round.json: deletes the tags of tags_to_delete.txt, 100 per push,
-# 30 s apart. Split into parts of at most 300 pushes (one job each, one at a time) to stay under the 6 h job limit.
+# Runs on a push of configs/groups/tag_cleanup/round.json, on ONE runner: deletes the tags of tags_to_delete.txt,
+# 100 per push, 30 s apart (32 000 tags take about 3.5 h, under the 6 h job limit).
 name: Delete collected queue tags
 
 on:
@@ -16,35 +16,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  parts:
-    runs-on: ubuntu-latest
-    outputs:
-      parts: ${{ steps.split.outputs.parts }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: split
-        run: |
-          lines=$(grep -c . configs/groups/tag_cleanup/tags_to_delete.txt || true)
-          parts=$(( (lines + 29999) / 30000 ))
-          echo "tags: $lines, parts: $parts"
-          echo "parts=$(python3 -c "import json; print(json.dumps(list(range(max($parts, 0)))))")" >> "$GITHUB_OUTPUT"
   delete:
-    needs: parts
-    if: needs.parts.outputs.parts != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 350
-    strategy:
-      max-parallel: 1
-      fail-fast: false
-      matrix:
-        part: ${{ fromJson(needs.parts.outputs.parts) }}
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - name: Delete tags 100 at a time, 30 s apart
         run: |
-          start=$(( ${{ matrix.part }} * 30000 + 1 ))
-          grep . configs/groups/tag_cleanup/tags_to_delete.txt | tail -n +$start | head -n 30000 > part.txt
-          split -l 100 part.txt batch_
+          grep . configs/groups/tag_cleanup/tags_to_delete.txt > all.txt
+          split -l 100 all.txt batch_
           total=$(ls batch_* 2>/dev/null | wc -l)
           k=0
           for f in batch_*; do
