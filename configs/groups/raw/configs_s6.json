@@ -1,0 +1,77 @@
+[
+  {
+    "id": "raw-s6-g25",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 19/12: pack r*n_max for 4/5 of the time, drop ceil(R / set area) sets (R = overlap + area outside), pack the rest warm; vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s6-area-right-r85",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "cut": true,
+      "cut_drop": "area",
+      "cut_first": 0.8,
+      "cut_mode": "right",
+      "cut_ratio": 0.85
+    },
+    "why": "user 19/12: pack r*n_max for 4/5 of the time, drop ceil(R / set area) sets (R = overlap + area outside), pack the rest warm; vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s6-area-mark-r85",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "cut": true,
+      "cut_drop": "area",
+      "cut_first": 0.8,
+      "cut_mode": "mark",
+      "cut_ratio": 0.85
+    },
+    "why": "user 19/12: pack r*n_max for 4/5 of the time, drop ceil(R / set area) sets (R = overlap + area outside), pack the rest warm; vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s6-area-right-r90",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "cut": true,
+      "cut_drop": "area",
+      "cut_first": 0.8,
+      "cut_mode": "right",
+      "cut_ratio": 0.9
+    },
+    "why": "user 19/12: pack r*n_max for 4/5 of the time, drop ceil(R / set area) sets (R = overlap + area outside), pack the rest warm; vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s6-area-right-r80",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "cut": true,
+      "cut_drop": "area",
+      "cut_first": 0.8,
+      "cut_mode": "right",
+      "cut_ratio": 0.8
+    },
+    "why": "user 19/12: pack r*n_max for 4/5 of the time, drop ceil(R / set area) sets (R = overlap + area outside), pack the rest warm; vs g25 on raw half A"
+  }
+]

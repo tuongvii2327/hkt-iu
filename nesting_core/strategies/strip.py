@@ -33,6 +33,9 @@ Options:
                  time; while the strip is longer than the fabric, remove the pieces of one set from the solution and
                  let sparrow go on from what is left (warm start with one set less), half the time left each step.
                  cut_mode "mark": the removed set is the last copies of every item; "right": the right-most copies
+                 cut_drop "one" (default): one set per step as above; "area": one pack of cut_first of the time, then
+                 R = overlap (sum of areas - area of their union) + piece area outside the fabric, drop ceil(R / set
+                 area) sets at once, and pack again from what is left with all the time left (whole sets inside kept)
     warm         a failed n that is tried again goes on from its last sparrow solution (spyrrow initial_solution)
                  instead of starting from scratch with a new seed
     sp_small_step / sp_small_frac: rotation step for pieces smaller than small_frac x the largest one
@@ -53,7 +56,7 @@ from .common import setCount
 from .portfolio import _rawJson, layoutFromPoses
 
 STRATEGY_NAME = "strip"
-STRATEGY_VERSION = "011"  # bump when the results of this strategy change
+STRATEGY_VERSION = "012"  # bump when the results of this strategy change
 
 MIN_TRY_S = 5
 B_MAX_S = 60.0  # greedy B start: at most this long
@@ -149,20 +152,34 @@ def _dropOneSet(lib, solution, units, mode):
     return lib.StripPackingSolution(solution.width, kept)
 
 
+def overflowArea(problem, poses):
+    """R of cut_drop "area": overlap (sum of piece areas - area of their union, so k pieces on one spot count k - 1
+    times) + the area of every piece that lies outside the fabric."""
+    from shapely import box, unary_union
+
+    layout = layoutFromPoses(problem, [(t, 0, th, c) for t, _, th, c in poses])
+    polys = [p.true_poly for p in layout.placed]
+    fabric = box(0, 0, problem.L, problem.W)
+    outside = sum(p.area - p.intersection(fabric).area for p in polys)
+    overlap = sum(p.area for p in polys) - unary_union(polys).area if polys else 0.0
+    return max(overlap, 0.0) + outside
+
+
 def _cutSearch(problem, raw, units, pack_deadline, best, best_n, set_pieces, check_rate, over_rate, pack_kw,
-               cut_ratio, cut_first, cut_mode, limit):
+               cut_ratio, cut_first, cut_mode, limit, cut_drop="one"):
     """Option cut (see the module doc). Returns (best layout, sets)."""
     from ..engine.spyrrow_cut import load
 
     lib = load()
     n = max(best_n + 1, math.floor(cut_ratio * problem.n_max))
-    initial, first = None, True
+    initial, first, first_done = None, True, False
     while n > best_n:
         post_s = POST_FIXED_S + 1.25 * check_rate * n * set_pieces
         left = pack_deadline - time.perf_counter() - post_s
         items = n * set_pieces
         over_s = OVER_SAFETY * (SPARROW_OVER_S + over_rate * items)
-        seconds = (left * cut_first if first else left / 2) - over_s
+        later = left if cut_drop == "area" else left / 2
+        seconds = (left * cut_first if first else later) - over_s
         if seconds < MIN_TRY_S:
             seconds = left - over_s
         if seconds < MIN_TRY_S:
@@ -191,6 +208,18 @@ def _cutSearch(problem, raw, units, pack_deadline, best, best_n, set_pieces, che
             if ok and got > best_n:
                 best, best_n = layout, got
         if length <= limit or "solution" not in out:
+            break
+        if cut_drop == "area":
+            if not first_done:
+                drops = min(max(1, math.ceil(overflowArea(problem, poses) / problem.A_set)), n - best_n - 1)
+                if drops < 1:
+                    break
+                print(f"strip: cut area drops {drops} set(s)", flush=True)
+                solution = out["solution"]
+                for _ in range(drops):
+                    solution = _dropOneSet(lib, solution, units, cut_mode)
+                initial, n, first_done = solution, n - drops, True
+                continue
             break
         initial = _dropOneSet(lib, out["solution"], units, cut_mode)
         n -= 1
@@ -221,6 +250,7 @@ def solve(
     cut_ratio=0.9,
     cut_first=0.6,
     cut_mode="mark",
+    cut_drop="one",
     **sparrow_kw,
 ):
     """Guess n, pack, and move n by what the strip length says: n_next ~ n * L / length.
@@ -258,7 +288,7 @@ def solve(
             problem, raw, units, pack_deadline, best, best_n, set_pieces, check_rate, over_rate,
             dict(angles=angles, angle_step=angle_step, transpose=transpose, early_stop=early_stop, prebuffer=prebuffer,
                  wide_disks=wide_disks, sparrow=sparrow, seed=seed),
-            cut_ratio, cut_first, cut_mode, limit,
+            cut_ratio, cut_first, cut_mode, limit, cut_drop,
         )
         best.stats.update(strip_start_n=start_n, strip_n=best_n, fill_n=best_n)
         return best

@@ -96,3 +96,7 @@ Thêm dữ liệu `data/groups-10000/{garment,concave,circles,long,max_polygon,m
 - strip s011: `cut=True` (`cut_ratio` 0.9, `cut_first` 0.6, `cut_mode` mark / right): xếp ⌊0,9·n_max⌋ bộ; nếu dài quá vải thì bỏ mảnh của 1 bộ khỏi lời giải và cho sparrow chạy tiếp từ phần còn lại (n − 1). Cần bản phụ `vendor/spyrrow_cut` (spyrrow 0.10.0 cho phép tạo lời giải bằng tay, đổi tên module; wheel win / linux x86_64 / linux aarch64, CPython 3.12), nạp qua `nesting_core/engine/spyrrow_cut.py` chỉ khi bật `cut`.
 - Kiểm: `tests/test_spyrrow_cut.py`; chạy thử set_000000 / set_000004 (60 s, 2 CPU): cut-right 29 / 13.
 - Cấu hình hàng đợi: `configs/groups/raw/configs_{s1a,s1b,s2,s3,s4}.json` (nửa A raw, 495 file).
+
+### Cut theo diện tích R (s6, 19/12, [s012])
+- `cut_drop="area"`: xếp floor(r·n_max) bộ trong `cut_first`=0,8 thời gian; nếu dài hơn L: R = chồng lấp (Σ diện tích − diện tích hợp) + diện tích phần mảnh chìa ra ngoài vải; bỏ ceil(R / A_set) bộ một lần (right/mark), xếp tiếp warm với toàn bộ thời gian còn lại, cuối cùng chỉ giữ các bộ nằm trọn trong vải.
+- Tier s6 (495 file nửa A): g25, area-right r85/r90/r80, area-mark r85.

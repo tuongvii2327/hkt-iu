@@ -24,3 +24,25 @@ def test_drop_one_set_mark_and_right():
     right = _dropOneSet(lib, solution, units, "right")
     assert sorted(p.translation[0] for p in right.placed_items if p.id == "0") == [1.0, 3.0]
     assert right.width == 10.0
+
+
+def test_overflow_area_counts_outside_and_overlap():
+    from types import SimpleNamespace
+
+    from shapely.geometry import box
+
+    from nesting_core.strategies import strip
+
+    class FakeLayout:
+        def __init__(self, polys):
+            self.placed = [SimpleNamespace(true_poly=p) for p in polys]
+
+    polys = [box(0, 0, 10, 10), box(5, 0, 15, 10), box(5, 0, 15, 10), box(95, 0, 105, 10)]
+    orig = strip.layoutFromPoses
+    strip.layoutFromPoses = lambda problem, poses: FakeLayout(polys)
+    try:
+        got = strip.overflowArea(SimpleNamespace(L=100, W=50), [(0, 0, 0, (0, 0))] * 4)
+    finally:
+        strip.layoutFromPoses = orig
+    # overlap: 50 (two) + 100 (three on one spot -> twice the 50 shared, plus the full copy) = sum - union
+    assert abs(got - (400 - 250 + 50)) < 1e-6
