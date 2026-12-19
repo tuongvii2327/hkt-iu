@@ -26,6 +26,11 @@ Options:
     wide_disks   disks as wide as the fabric (r ~ W / 2, tangent group) go in a row first; sparrow cannot place them
     transpose    pack along the 1500 mm side (strip L high) instead of along the 6000 mm side
     seed         first sparrow seed
+    search       "ratio" (default): next n ~ n * L / length reached; "bisect": binary search on n between
+                 floor(start_ratio * n_max) - 1 (taken as fitting) and n_max, middle rounded down; when the range is
+                 one wide the failed n is tried again with all the time left
+    warm         a failed n that is tried again goes on from its last sparrow solution (spyrrow initial_solution)
+                 instead of starting from scratch with a new seed
     sp_small_step / sp_small_frac: rotation step for pieces smaller than small_frac x the largest one
     sp_<name>    any StripPackingConfig field (sp_iter_no_imprv_limit=400, sp_poly_simpl_tolerance=0, ...);
                  sp_nc_dist / sp_nc_area: narrow concavity closing; sp_expl_frac: exploration share of the time
@@ -44,7 +49,7 @@ from .common import setCount
 from .portfolio import _rawJson, layoutFromPoses
 
 STRATEGY_NAME = "strip"
-STRATEGY_VERSION = "009"  # bump when the results of this strategy change
+STRATEGY_VERSION = "010"  # bump when the results of this strategy change
 
 MIN_TRY_S = 5
 B_MAX_S = 60.0  # greedy B start: at most this long
@@ -138,6 +143,8 @@ def solve(
     tile_ks="4;6;8",
     wide_disks=False,
     greedy_start=True,
+    search="ratio",
+    warm=False,
     **sparrow_kw,
 ):
     """Guess n, pack, and move n by what the strip length says: n_next ~ n * L / length.
@@ -172,15 +179,27 @@ def solve(
     failed = problem.n_max + 1  # smallest n that did not fit yet
     guess = math.floor(start_ratio * problem.n_max)
     n = max(best_n + 1, guess)
+    lo = max(best_n, guess - 1)  # bisect: lo is taken as fitting, failed does not fit
+    solutions = {}  # warm: n -> last spyrrow solution
     k = 0
     while best_n < problem.n_max:
-        # the next n: never below best + 1; a failed n is tried again (new seed, more time) when it is the next one
-        n = max(min(n, failed - 1), best_n + 1)
+        if search == "bisect":
+            if failed - lo <= 1 and best_n < lo:  # the assumed lower end never fitted: search below it
+                lo = best_n
+            n = (lo + failed) // 2 if failed - lo > 1 else failed
+            n = max(min(n, problem.n_max), best_n + 1)
+        else:
+            # the next n: never below best + 1; a failed n is tried again (new seed, more time) when it is the next one
+            n = max(min(n, failed - 1), best_n + 1)
         post_s = POST_FIXED_S + 1.25 * check_rate * n * set_pieces  # truncate + checker after this pack
         left = pack_deadline - time.perf_counter() - post_s
         if left < MIN_TRY_S:
             break
-        share = left if k >= tries - 1 else max(MIN_TRY_S, left / (tries - k))
+        if search == "bisect":  # one share per probe still needed; the last probe gets all the time left
+            probes = max(1, math.ceil(math.log2(failed - lo))) if failed - lo > 1 else 1
+            share = left if probes == 1 else max(MIN_TRY_S, left / probes)
+        else:
+            share = left if k >= tries - 1 else max(MIN_TRY_S, left / (tries - k))
         items = n * set_pieces
         over_s = OVER_SAFETY * (SPARROW_OVER_S + over_rate * items)  # sparrow overruns: ask for less
         seconds = share - over_s
@@ -199,7 +218,10 @@ def solve(
             prebuffer=prebuffer,
             wide_disks=wide_disks,
             sparrow={key[3:]: v for key, v in sparrow_kw.items() if key.startswith("sp_")},
+            initial=solutions.get(n) if warm else None,
+            out={} if warm else None,
         )
+        warm_out = kwargs["out"]
         got_pack = _packWithin(args, kwargs, pack_deadline - post_s)
         if got_pack is None:  # sparrow ran past the hard limit: keep the best so far (its thread dies with the process)
             print(f"strip: n={n} abandoned at the hard time limit", flush=True)
@@ -216,7 +238,10 @@ def solve(
             check_rate = max(check_rate, (time.perf_counter() - t_check) / max(len(layout.placed), 1))
             if ok and got > best_n:
                 best, best_n = layout, got
+        if warm_out is not None and "solution" in warm_out:
+            solutions[n] = warm_out["solution"]
         if length <= limit:
+            lo = max(lo, n)
             n = max(best_n + 1, math.floor(n * limit / length))
         else:
             failed = n

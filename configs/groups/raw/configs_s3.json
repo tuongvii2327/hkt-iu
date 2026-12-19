@@ -1,0 +1,75 @@
+[
+  {
+    "id": "raw-s3-g25",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 19/12: algorithm variants (bisect, warm start, pairs+warm, one long pack at 0.9 n_max) vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s3-warm",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "warm": true
+    },
+    "why": "user 19/12: algorithm variants (bisect, warm start, pairs+warm, one long pack at 0.9 n_max) vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s3-bisect",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "search": "bisect"
+    },
+    "why": "user 19/12: algorithm variants (bisect, warm start, pairs+warm, one long pack at 0.9 n_max) vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s3-bisect-warm",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "search": "bisect",
+      "warm": true
+    },
+    "why": "user 19/12: algorithm variants (bisect, warm start, pairs+warm, one long pack at 0.9 n_max) vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s3-pairs-warm",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "pairs": true,
+      "warm": true
+    },
+    "why": "user 19/12: algorithm variants (bisect, warm start, pairs+warm, one long pack at 0.9 n_max) vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s3-sr90-t1",
+    "options": {
+      "angle_step": 90,
+      "tries": 1,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "start_ratio": 0.9
+    },
+    "why": "user 19/12: algorithm variants (bisect, warm start, pairs+warm, one long pack at 0.9 n_max) vs g25 on raw half A"
+  }
+]

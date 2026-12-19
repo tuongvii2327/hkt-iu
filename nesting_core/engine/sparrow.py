@@ -100,11 +100,15 @@ def packSets(
     prebuffer=False,
     sparrow=None,
     wide_disks=False,
+    initial=None,
+    out=None,
 ):
     """(strip length sparrow reached, poses [(type, 0, theta, center)]) for all pieces of n sets.
     wide_disks: lay out disks as wide as the fabric (wideCircle) in a row first (off = the plain behaviour).
     transpose: the strip is L high and grows along W; the layout is turned -90 deg back onto the fabric
-    (a rotation, never a mirror). The returned length is then compared with W instead of L."""
+    (a rotation, never a mirror). The returned length is then compared with W instead of L.
+    initial: a spyrrow solution of the same instance (same n, units, settings) to start from; out: dict that gets
+    the new spyrrow solution under "solution"."""
     import spyrrow
 
     units = units or makeUnits(problem)
@@ -155,7 +159,16 @@ def packSets(
         num_workers=workers or cpuCount(),
         early_termination=early_stop,  # False: sparrow uses all the seconds it gets
     )
-    solution = instance.solve(config)
+    solution = None
+    if initial is not None:  # warm start: go on from an earlier solution of the same instance (same n)
+        try:
+            solution = instance.solve(config, initial_solution=initial)
+        except ValueError:
+            solution = None
+    if solution is None:
+        solution = instance.solve(config)
+    if out is not None:
+        out["solution"] = solution  # kept for a warm start of the same n later
     poses = list(wide_poses)
     for item in solution.placed_items:
         theta = float(item.rotation)
