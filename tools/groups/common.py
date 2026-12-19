@@ -153,10 +153,12 @@ def runOne(input_path, options, time_limit=TIME_LIMIT_S, threads=2, host=None):
             only = []  # no options for this group: skipped like only_groups (n = 0, time 0)
     if only is not None and detectGroup(raw) not in only:
         report = check(raw, {"placements": []})
-        return {"n": 0, "n_max": n_max, "area_ratio": 0.0, "WA": float(report["WA"]), "valid": report["valid"],
+        return {"strategy": STRATEGY, "strategy_version": STRATEGY_VERSION,
+                "n": 0, "n_max": n_max, "area_ratio": 0.0, "WA": float(report["WA"]), "valid": report["valid"],
                 "time_s": 0.0, "threads": threads, "host": host or platform.node()}
     fallback = options.pop("worker_fallback", True)  # False: skip the worker's greedy B fallback (see nesting_core.worker)
-    config = {"strategy": STRATEGY, "options": options, "time_limit": time_limit, "fallback": fallback}
+    strategy = options.pop("strategy", STRATEGY)  # another strategy than strip (baselines: greedy_b, portfolio, best_of)
+    config = {"strategy": strategy, "options": options, "time_limit": time_limit, "fallback": fallback}
 
     env = dict(os.environ)
     env["NESTING_CPUS"] = str(threads)
@@ -194,6 +196,8 @@ def runOne(input_path, options, time_limit=TIME_LIMIT_S, threads=2, host=None):
     fabric_area = float(raw["L"]) * float(raw["W"])
     area_ratio = 1.0 - float(report["WA"]) / fabric_area if fabric_area else 0.0
     return {
+        "strategy": strategy,
+        "strategy_version": getStrategy(strategy).STRATEGY_VERSION,
         "n": report["n"],
         "n_max": n_max,
         "area_ratio": area_ratio,

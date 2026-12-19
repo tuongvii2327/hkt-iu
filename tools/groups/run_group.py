@@ -249,7 +249,8 @@ def cmdRun(args):
         row = {
             "group": args.group, "tier": args.tier, "config_id": config["id"], "file": name,
             **{key: result[key] for key in ("n", "n_max", "area_ratio", "WA", "valid", "time_s", "threads", "host")},
-            "git_commit": commit, "strategy": STRATEGY, "strategy_version": STRATEGY_VERSION,
+            "git_commit": commit, "strategy": result.get("strategy", STRATEGY),
+                           "strategy_version": result.get("strategy_version", STRATEGY_VERSION),
             "engine_version": ENGINE_VERSION,
         }
         with lock:

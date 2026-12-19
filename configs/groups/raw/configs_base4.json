@@ -1,0 +1,72 @@
+[
+  {
+    "id": "raw-base-nfp",
+    "options": {
+      "strategy": "greedy_b",
+      "restarts": false
+    },
+    "why": "user 19/12: baselines on 1000 raw (engine 003): NFP, NFP good 1/2, sparrow plain"
+  },
+  {
+    "id": "raw-base-b14",
+    "options": {
+      "strategy": "portfolio"
+    },
+    "why": "user 19/12: baselines on 1000 raw (engine 003): NFP, NFP good 1/2, sparrow plain"
+  },
+  {
+    "id": "raw-base-nhmprxast",
+    "options": {
+      "strategy": "best_of",
+      "members": [
+        [
+          "tiling_a",
+          {
+            "engine": "nfp",
+            "bitmap": false,
+            "multires": false,
+            "optimizer": "none",
+            "pairs": false,
+            "hug": true,
+            "rot180": true,
+            "stagger": true
+          }
+        ],
+        [
+          "portfolio",
+          {
+            "b_options": {
+              "engine": "nfp",
+              "bitmap": false,
+              "multires": false,
+              "optimizer": "none",
+              "pairs": false,
+              "scorer": "hug",
+              "gap_fill": false
+            },
+            "cluster_options": {
+              "engine": "nfp",
+              "bitmap": false,
+              "multires": false,
+              "optimizer": "none",
+              "pairs": false,
+              "hug": true,
+              "rot180": true,
+              "stagger": true,
+              "scorer": "hug"
+            }
+          }
+        ]
+      ]
+    },
+    "why": "user 19/12: baselines on 1000 raw (engine 003): NFP, NFP good 1/2, sparrow plain"
+  },
+  {
+    "id": "raw-base-sparrow",
+    "options": {
+      "greedy_start": false,
+      "worker_fallback": false
+    },
+    "why": "user 19/12: baselines on 1000 raw (engine 003): NFP, NFP good 1/2, sparrow plain"
+  }
+]

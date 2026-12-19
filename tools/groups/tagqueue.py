@@ -41,6 +41,7 @@ import threading
 import time
 from pathlib import Path
 
+from nesting_core.strategies import getStrategy
 from tools.groups import configs as cfg
 from tools.groups import run_group as rg
 from tools.groups.common import (
@@ -572,7 +573,8 @@ def runWork(args):
                     row = {"group": group, "tier": tier, "config_id": config["id"], "file": name,
                            **{k: result[k] for k in ("n", "n_max", "area_ratio", "WA", "valid", "time_s", "threads",
                                                      "host")},
-                           "git_commit": commit, "strategy": STRATEGY, "strategy_version": STRATEGY_VERSION,
+                           "git_commit": commit, "strategy": result.get("strategy", STRATEGY),
+                           "strategy_version": result.get("strategy_version", STRATEGY_VERSION),
                            "engine_version": ENGINE_VERSION}
                     rows.append(row)
                     reuse[(group, tier, config["id"], name)] = row  # a file given back and taken again reuses it
@@ -636,6 +638,14 @@ def runWork(args):
     return EXIT_DONE
 
 
+def _strategyVersion(name):
+    """Current code of the strategy a row was run with (strip when the row has none)."""
+    try:
+        return getStrategy(name or STRATEGY).STRATEGY_VERSION
+    except Exception:  # noqa: BLE001 (an unknown name never matches)
+        return None
+
+
 def readOwnRows(csv_path):
     """{(group, tier, config_id, file): row} of this machine's local CSV with the current engine / strategy codes."""
     path = Path(csv_path)
@@ -645,7 +655,8 @@ def readOwnRows(csv_path):
     with open(path, newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             if (str(row.get("engine_version")) == str(ENGINE_VERSION)
-                    and str(row.get("strategy_version")) == str(STRATEGY_VERSION) and row.get("n") not in (None, "")):
+                    and str(row.get("strategy_version")) == str(_strategyVersion(row.get("strategy")))
+                    and row.get("n") not in (None, "")):
                 out[(row["group"], row["tier"], row["config_id"], row["file"])] = row
     return out
 
