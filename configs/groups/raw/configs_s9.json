@@ -1,0 +1,165 @@
+[
+  {
+    "id": "raw-s9-g25",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-sr86-t3",
+    "options": {
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 3,
+      "angle_step": 90
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-sr86-t4",
+    "options": {
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 4,
+      "angle_step": 90
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-sr86-t5",
+    "options": {
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 5,
+      "angle_step": 90
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-sr86-t6",
+    "options": {
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 6,
+      "angle_step": 90
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-sr86-t8",
+    "options": {
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 8,
+      "angle_step": 90
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-sr86-t10",
+    "options": {
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 10,
+      "angle_step": 90
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-sr80-t5",
+    "options": {
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.8,
+      "tries": 5,
+      "angle_step": 90
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-sr83-t5",
+    "options": {
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.83,
+      "tries": 5,
+      "angle_step": 90
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-sr89-t5",
+    "options": {
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.89,
+      "tries": 5,
+      "angle_step": 90
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-sr92-t5",
+    "options": {
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.92,
+      "tries": 5,
+      "angle_step": 90
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  },
+  {
+    "id": "raw-s9-warm-t5",
+    "options": {
+      "angle_step": 90,
+      "tries": 5,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "warm": true
+    },
+    "why": "user 19/12: s8 settings with 90 deg steps instead of free rotation, raw half A"
+  }
+]
