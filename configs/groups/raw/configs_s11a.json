@@ -1,0 +1,92 @@
+[
+  {
+    "id": "raw-s11a-fast",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 6,
+      "fast": true
+    },
+    "why": "user 19/12 target 80% fabric: fast sparrow build with more tries / start ratio / exploration share"
+  },
+  {
+    "id": "raw-s11a-fast-t8",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 8,
+      "fast": true
+    },
+    "why": "user 19/12 target 80% fabric: fast sparrow build with more tries / start ratio / exploration share"
+  },
+  {
+    "id": "raw-s11a-fast-t10",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 10,
+      "fast": true
+    },
+    "why": "user 19/12 target 80% fabric: fast sparrow build with more tries / start ratio / exploration share"
+  },
+  {
+    "id": "raw-s11a-fast-t8-sr83",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.83,
+      "tries": 8,
+      "fast": true
+    },
+    "why": "user 19/12 target 80% fabric: fast sparrow build with more tries / start ratio / exploration share"
+  },
+  {
+    "id": "raw-s11a-fast-t8-ex95",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.95,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 8,
+      "fast": true
+    },
+    "why": "user 19/12 target 80% fabric: fast sparrow build with more tries / start ratio / exploration share"
+  },
+  {
+    "id": "raw-s11a-fast-t8-ex80",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.8,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 8,
+      "fast": true
+    },
+    "why": "user 19/12 target 80% fabric: fast sparrow build with more tries / start ratio / exploration share"
+  }
+]
