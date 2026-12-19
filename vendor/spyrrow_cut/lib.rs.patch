@@ -1,0 +1,47 @@
+--- orig/spyrrow-0.10.0/src/lib.rs	2006-07-24 08:21:28.000000000 +0700
++++ spyrrow-0.10.0/src/lib.rs	2026-12-19 07:41:24.722835100 +0700
+@@ -152,7 +152,7 @@
+     }
+ }
+ 
+-#[pyclass(name = "PlacedItem", get_all, skip_from_py_object)]
++#[pyclass(name = "PlacedItem", get_all, from_py_object)]
+ #[derive(Clone, Debug, Serialize)]
+ /// An object representing where a copy of an Item was placed inside the strip.
+ ///
+@@ -181,6 +181,12 @@
+ 
+ #[pymethods]
+ impl PlacedItemPy {
++    /// spyrrow_cut: build a placement by hand (to drop items from a solution before a warm start).
++    #[new]
++    #[pyo3(signature = (id, translation, rotation, reflected=false))]
++    fn new(id: String, translation: (f32, f32), rotation: f32, reflected: bool) -> Self {
++        PlacedItemPy { id, translation, rotation, reflected }
++    }
+ 
+     fn __deepcopy__(&self, _memo: Py<PyAny>) -> Self {
+         self.clone()
+@@ -206,6 +212,13 @@
+ 
+ #[pymethods]
+ impl StripPackingSolutionPy {
++    /// spyrrow_cut: build a solution by hand, e.g. an earlier solution with some placed items removed.
++    /// It is checked (feasibility, demands) only when given to `solve` as `initial_solution`.
++    #[new]
++    #[pyo3(signature = (width, placed_items, density=0.0))]
++    fn new(width: f32, placed_items: Vec<PlacedItemPy>, density: f32) -> Self {
++        StripPackingSolutionPy { width, placed_items, density }
++    }
+ 
+     fn __deepcopy__(&self, _memo: Py<PyAny>) -> Self {
+         self.clone()
+@@ -1294,7 +1307,7 @@
+ 
+ /// A Python module implemented in Rust.
+ #[pymodule]
+-mod spyrrow {
++mod spyrrow_cut {
+     #[pymodule_export]
+     use super::{
+         CompressionProgressEventPy, ItemPy, OptimizationPhasePy, PhaseEventPy, PlacedItemPy,

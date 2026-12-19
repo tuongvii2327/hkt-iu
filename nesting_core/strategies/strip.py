@@ -29,6 +29,10 @@ Options:
     search       "ratio" (default): next n ~ n * L / length reached; "bisect": binary search on n between
                  floor(start_ratio * n_max) - 1 (taken as fitting) and n_max, middle rounded down; when the range is
                  one wide the failed n is tried again with all the time left
+    cut          side build spyrrow_cut (vendor/spyrrow_cut): pack floor(cut_ratio * n_max) sets with cut_first of the
+                 time; while the strip is longer than the fabric, remove the pieces of one set from the solution and
+                 let sparrow go on from what is left (warm start with one set less), half the time left each step.
+                 cut_mode "mark": the removed set is the last copies of every item; "right": the right-most copies
     warm         a failed n that is tried again goes on from its last sparrow solution (spyrrow initial_solution)
                  instead of starting from scratch with a new seed
     sp_small_step / sp_small_frac: rotation step for pieces smaller than small_frac x the largest one
@@ -49,7 +53,7 @@ from .common import setCount
 from .portfolio import _rawJson, layoutFromPoses
 
 STRATEGY_NAME = "strip"
-STRATEGY_VERSION = "010"  # bump when the results of this strategy change
+STRATEGY_VERSION = "011"  # bump when the results of this strategy change
 
 MIN_TRY_S = 5
 B_MAX_S = 60.0  # greedy B start: at most this long
@@ -125,6 +129,74 @@ def _packWithin(args, kwargs, hard_end):
     return out["result"]
 
 
+def _dropOneSet(lib, solution, units, mode):
+    """The spyrrow_cut solution without the pieces of one set: per item, drop its `count per set` copies
+    (mode "mark": the last ones listed, "right": the right-most ones)."""
+    by_id = {}
+    for k, item in enumerate(solution.placed_items):
+        by_id.setdefault(item.id, []).append(k)
+    drop = set()
+    for uid, idxs in by_id.items():
+        count = units[int(uid)][1]
+        if mode == "right":
+            idxs = sorted(idxs, key=lambda k: solution.placed_items[k].translation[0])
+        drop.update(idxs[-count:])
+    kept = [
+        lib.PlacedItem(p.id, tuple(p.translation), p.rotation, p.reflected)
+        for k, p in enumerate(solution.placed_items)
+        if k not in drop
+    ]
+    return lib.StripPackingSolution(solution.width, kept)
+
+
+def _cutSearch(problem, raw, units, pack_deadline, best, best_n, set_pieces, check_rate, over_rate, pack_kw,
+               cut_ratio, cut_first, cut_mode, limit):
+    """Option cut (see the module doc). Returns (best layout, sets)."""
+    from ..engine.spyrrow_cut import load
+
+    lib = load()
+    n = max(best_n + 1, math.floor(cut_ratio * problem.n_max))
+    initial, first = None, True
+    while n > best_n:
+        post_s = POST_FIXED_S + 1.25 * check_rate * n * set_pieces
+        left = pack_deadline - time.perf_counter() - post_s
+        items = n * set_pieces
+        over_s = OVER_SAFETY * (SPARROW_OVER_S + over_rate * items)
+        seconds = (left * cut_first if first else left / 2) - over_s
+        if seconds < MIN_TRY_S:
+            seconds = left - over_s
+        if seconds < MIN_TRY_S:
+            break
+        first = False
+        out = {}
+        kw = dict(pack_kw)
+        seed = kw.pop("seed")
+        angles = kw.pop("angles")
+        t_pack = time.perf_counter()
+        got_pack = _packWithin(
+            (problem, n, seconds, seed, angles), dict(kw, units=units, initial=initial, out=out, lib=lib), pack_deadline - post_s
+        )
+        if got_pack is None:
+            print(f"strip: cut n={n} abandoned at the hard time limit", flush=True)
+            break
+        length, poses = got_pack
+        over_rate = max(over_rate, (time.perf_counter() - t_pack - seconds - SPARROW_OVER_S) / items)
+        print(f"strip: cut n={n} length={length:.1f} (limit {limit}) warm={initial is not None} in {seconds:.0f} s", flush=True)
+        kept, sets = truncate(problem, poses)
+        if sets > best_n:
+            layout = layoutFromPoses(problem, kept)
+            t_check = time.perf_counter()
+            ok, got = _valid(problem, layout, raw)
+            check_rate = max(check_rate, (time.perf_counter() - t_check) / max(len(layout.placed), 1))
+            if ok and got > best_n:
+                best, best_n = layout, got
+        if length <= limit or "solution" not in out:
+            break
+        initial = _dropOneSet(lib, out["solution"], units, cut_mode)
+        n -= 1
+    return best, best_n
+
+
 def solve(
     problem,
     deadline,
@@ -145,6 +217,10 @@ def solve(
     greedy_start=True,
     search="ratio",
     warm=False,
+    cut=False,
+    cut_ratio=0.9,
+    cut_first=0.6,
+    cut_mode="mark",
     **sparrow_kw,
 ):
     """Guess n, pack, and move n by what the strip length says: n_next ~ n * L / length.
@@ -176,6 +252,16 @@ def solve(
         _valid(problem, best, raw)
         check_rate = max((time.perf_counter() - t_check) / len(best.placed), 1e-4)
     limit = problem.W if transpose else problem.L
+    if cut:
+        sparrow = {key[3:]: v for key, v in sparrow_kw.items() if key.startswith("sp_")}
+        best, best_n = _cutSearch(
+            problem, raw, units, pack_deadline, best, best_n, set_pieces, check_rate, over_rate,
+            dict(angles=angles, angle_step=angle_step, transpose=transpose, early_stop=early_stop, prebuffer=prebuffer,
+                 wide_disks=wide_disks, sparrow=sparrow, seed=seed),
+            cut_ratio, cut_first, cut_mode, limit,
+        )
+        best.stats.update(strip_start_n=start_n, strip_n=best_n, fill_n=best_n)
+        return best
     failed = problem.n_max + 1  # smallest n that did not fit yet
     guess = math.floor(start_ratio * problem.n_max)
     n = max(best_n + 1, guess)

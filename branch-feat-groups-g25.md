@@ -89,3 +89,10 @@ Thêm dữ liệu `data/groups-10000/{garment,concave,circles,long,max_polygon,m
 - `tools/groups/newgroups.py` (`gen`, `lists`, `check`): sinh 1000 crescent và 600 notch (70/15/15) vào `data/groups-10000/<nhóm>/`, danh sách file `configs/groups/<nhóm>/files_{v2t0,v2t1,v2t2,v2t3,val,test}.txt` (1/5, 1/4, 1/3 train rời nhau, toàn train). Bộ sinh panel của garment (bản `tien`, `tools/gen/hkt10k/limits10k.py`) cộng mảnh nguyên bản lấy từ raw; chi tiết ở docstring và `data/groups-10000/README.md`.
 - Kiểm: `tests/test_newgroups.py`; báo cáo so với raw `data/groups-10000/new-groups-check.md`.
 - Chưa có `configs/groups/<nhóm>/configs_v2t0.json` (chặng C): việc `new-groups` của kế hoạch chờ file này mới chạy.
+
+## Dò sâu trên 1000 file raw (19/12)
+
+- strip s010: `search="bisect"` (chia đôi n giữa ⌊start_ratio·n_max⌋−1 và n_max) và `warm=True` (thử lại n hỏng thì chạy tiếp từ lời giải spyrrow cũ, `initial_solution`). Mặc định giữ cách chạy cũ.
+- strip s011: `cut=True` (`cut_ratio` 0.9, `cut_first` 0.6, `cut_mode` mark / right): xếp ⌊0,9·n_max⌋ bộ; nếu dài quá vải thì bỏ mảnh của 1 bộ khỏi lời giải và cho sparrow chạy tiếp từ phần còn lại (n − 1). Cần bản phụ `vendor/spyrrow_cut` (spyrrow 0.10.0 cho phép tạo lời giải bằng tay, đổi tên module; wheel win / linux x86_64 / linux aarch64, CPython 3.12), nạp qua `nesting_core/engine/spyrrow_cut.py` chỉ khi bật `cut`.
+- Kiểm: `tests/test_spyrrow_cut.py`; chạy thử set_000000 / set_000004 (60 s, 2 CPU): cut-right 29 / 13.
+- Cấu hình hàng đợi: `configs/groups/raw/configs_{s1a,s1b,s2,s3,s4}.json` (nửa A raw, 495 file).

@@ -1,0 +1,11 @@
+--- orig/spyrrow-0.10.0/pyproject.toml	2006-07-24 08:21:28.000000000 +0700
++++ spyrrow-0.10.0/pyproject.toml	2026-12-19 07:41:24.899670200 +0700
+@@ -3,7 +3,7 @@
+ build-backend = "maturin"
+ 
+ [project]
+-name = "spyrrow"
++name = "spyrrow-cut"
+ requires-python = ">=3.10"
+ classifiers = [
+     "Programming Language :: Rust",

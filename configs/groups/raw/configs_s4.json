@@ -1,0 +1,67 @@
+[
+  {
+    "id": "raw-s4-g25",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "user 19/12: pack 0.9 n_max, drop one set and keep packing (spyrrow_cut warm start) vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s4-cut-mark",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "cut": true,
+      "cut_mode": "mark"
+    },
+    "why": "user 19/12: pack 0.9 n_max, drop one set and keep packing (spyrrow_cut warm start) vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s4-cut-right",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "cut": true,
+      "cut_mode": "right"
+    },
+    "why": "user 19/12: pack 0.9 n_max, drop one set and keep packing (spyrrow_cut warm start) vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s4-cut-right-r85",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "cut": true,
+      "cut_mode": "right",
+      "cut_ratio": 0.85
+    },
+    "why": "user 19/12: pack 0.9 n_max, drop one set and keep packing (spyrrow_cut warm start) vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s4-cut-right-f45",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "cut": true,
+      "cut_mode": "right",
+      "cut_first": 0.45
+    },
+    "why": "user 19/12: pack 0.9 n_max, drop one set and keep packing (spyrrow_cut warm start) vs g25 on raw half A"
+  }
+]

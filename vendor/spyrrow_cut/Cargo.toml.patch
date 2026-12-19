@@ -1,0 +1,19 @@
+--- orig/spyrrow-0.10.0/Cargo.toml	2006-07-24 08:21:28.000000000 +0700
++++ spyrrow-0.10.0/Cargo.toml	2026-12-19 07:41:53.149015600 +0700
+@@ -1,13 +1,13 @@
+ [package]
+-name = "spyrrow"
+-version = "0.10.0"
++name = "spyrrow_cut"
++version = "0.10.0+cut1"
+ edition = "2024"
+ license = "MIT"
+ readme = "README.md"
+ 
+ # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+ [lib]
+-name = "spyrrow"
++name = "spyrrow_cut"
+ crate-type = ["cdylib"]
+ 
+ [dependencies]
