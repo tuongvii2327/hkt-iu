@@ -157,7 +157,9 @@ def runOne(input_path, options, time_limit=TIME_LIMIT_S, threads=2, host=None):
                 "n": 0, "n_max": n_max, "area_ratio": 0.0, "WA": float(report["WA"]), "valid": report["valid"],
                 "time_s": 0.0, "threads": threads, "host": host or platform.node()}
     fallback = options.pop("worker_fallback", True)  # False: skip the worker's greedy B fallback (see nesting_core.worker)
-    strategy = options.pop("strategy", STRATEGY)  # another strategy than strip (baselines: greedy_b, portfolio, best_of)
+    strategy = options.pop("strategy", STRATEGY)
+    # strategy deadline (s) below the hard kill at time_limit: measures how far a strategy overruns
+    soft_limit = options.pop("soft_limit", None)  # another strategy than strip (baselines: greedy_b, portfolio, best_of)
     config = {"strategy": strategy, "options": options, "time_limit": time_limit, "fallback": fallback}
 
     env = dict(os.environ)
@@ -170,6 +172,8 @@ def runOne(input_path, options, time_limit=TIME_LIMIT_S, threads=2, host=None):
         config_path.write_text(json.dumps(config), encoding="utf-8")
         hard_end = t0 + time_limit - EXIT_MARGIN_S
         soft_end = hard_end - SOFT_MARGIN_S
+        if soft_limit is not None:
+            soft_end = min(soft_end, t0 + float(soft_limit) - EXIT_MARGIN_S - SOFT_MARGIN_S)
         cmd = [sys.executable, "-m", "nesting_core.worker", str(Path(input_path).resolve()), str(config_path),
                str(best_path), repr(soft_end)]
         extra = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}

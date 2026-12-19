@@ -1,0 +1,112 @@
+[
+  {
+    "id": "raw-t150-b14",
+    "options": {
+      "strategy": "portfolio"
+    },
+    "why": "user 19/12: time limit 150 s, max time"
+  },
+  {
+    "id": "raw-t150-soft110-b14",
+    "options": {
+      "strategy": "portfolio",
+      "soft_limit": 110
+    },
+    "why": "user 19/12: deadline 110 s, kill at 150 s: real overrun"
+  },
+  {
+    "id": "raw-t150-nhmprxast",
+    "options": {
+      "strategy": "best_of",
+      "members": [
+        [
+          "tiling_a",
+          {
+            "engine": "nfp",
+            "bitmap": false,
+            "multires": false,
+            "optimizer": "none",
+            "pairs": false,
+            "hug": true,
+            "rot180": true,
+            "stagger": true
+          }
+        ],
+        [
+          "portfolio",
+          {
+            "b_options": {
+              "engine": "nfp",
+              "bitmap": false,
+              "multires": false,
+              "optimizer": "none",
+              "pairs": false,
+              "scorer": "hug",
+              "gap_fill": false
+            },
+            "cluster_options": {
+              "engine": "nfp",
+              "bitmap": false,
+              "multires": false,
+              "optimizer": "none",
+              "pairs": false,
+              "hug": true,
+              "rot180": true,
+              "stagger": true,
+              "scorer": "hug"
+            }
+          }
+        ]
+      ]
+    },
+    "why": "user 19/12: time limit 150 s, max time"
+  },
+  {
+    "id": "raw-t150-soft110-nhmprxast",
+    "options": {
+      "strategy": "best_of",
+      "members": [
+        [
+          "tiling_a",
+          {
+            "engine": "nfp",
+            "bitmap": false,
+            "multires": false,
+            "optimizer": "none",
+            "pairs": false,
+            "hug": true,
+            "rot180": true,
+            "stagger": true
+          }
+        ],
+        [
+          "portfolio",
+          {
+            "b_options": {
+              "engine": "nfp",
+              "bitmap": false,
+              "multires": false,
+              "optimizer": "none",
+              "pairs": false,
+              "scorer": "hug",
+              "gap_fill": false
+            },
+            "cluster_options": {
+              "engine": "nfp",
+              "bitmap": false,
+              "multires": false,
+              "optimizer": "none",
+              "pairs": false,
+              "hug": true,
+              "rot180": true,
+              "stagger": true,
+              "scorer": "hug"
+            }
+          }
+        ]
+      ],
+      "soft_limit": 110
+    },
+    "why": "user 19/12: deadline 110 s, kill at 150 s: real overrun"
+  }
+]
