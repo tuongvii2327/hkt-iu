@@ -103,13 +103,15 @@ def packSets(
     initial=None,
     out=None,
     lib=None,
+    target=None,
 ):
     """(strip length sparrow reached, poses [(type, 0, theta, center)]) for all pieces of n sets.
     wide_disks: lay out disks as wide as the fabric (wideCircle) in a row first (off = the plain behaviour).
     transpose: the strip is L high and grows along W; the layout is turned -90 deg back onto the fabric
     (a rotation, never a mirror). The returned length is then compared with W instead of L.
     initial: a spyrrow solution of the same instance (same n, units, settings) to start from; out: dict that gets
-    the new spyrrow solution under "solution". lib: the spyrrow module to use (spyrrow_cut for the strip option cut)."""
+    the new spyrrow solution under "solution". lib: the spyrrow module to use (spyrrow_cut for the strip option cut).
+    target: stop as soon as the length is at most this (spyrrow_cut cut3 and later only)."""
     if lib is None:
         import spyrrow
     else:
@@ -162,6 +164,7 @@ def packSets(
         seed=seed,
         num_workers=workers or cpuCount(),
         early_termination=early_stop,  # False: sparrow uses all the seconds it gets
+        **({"target_width": float(target) + grow} if target is not None else {}),
     )
     solution = None
     if initial is not None:  # warm start: go on from an earlier solution of the same instance (same n)

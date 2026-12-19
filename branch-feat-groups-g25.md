@@ -106,3 +106,13 @@ Thêm dữ liệu `data/groups-10000/{garment,concave,circles,long,max_polygon,m
 - spyrrow PyPI build không LTO, CPU gốc. Bản phụ `spyrrow_cut 0.10.0+cut2`: LTO + bản x86-64-v3 (AVX2) cho CPU hỗ trợ: cùng khối lượng việc, CPU time ≈ 0,6 lần PyPI.
 - Strip: `fast=True` dùng bản này; `hold=h`: n thất bại mà dài ≤ (1+h)·L thì nén tiếp n đó (warm) thay vì lùi n−1.
 - Tier s10 (nửa A): sr86-t6, fast, hold3, fast-hold3, fast-hold6.
+
+## s12: climb (engine 005, strip 014) – 19/12
+
+Ceiling test (`_drafts/raw80/ceiling.py`): with ~3x the time at exactly best n + 1, 5/12 sample files fit one
+more set, so the time lost per pack is the lever. Two changes:
+- spyrrow_cut cut3: `StripPackingConfig(target_width=...)` stops the run as soon as a feasible strip is that narrow.
+- strip `climb=True` (needs `fast`): a pack stops as soon as n fits L; n + 1 starts from that layout plus one set in
+  columns right of it (`_addOneSet`) with all the time left; a failed n drops the right-most set and tries n - 1 with
+  `climb_first` of the time left.
+Tier s12 (half A): fast (s11a baseline again), climb, climb-f30, climb-f55, climb-sr83, climb-ex95.

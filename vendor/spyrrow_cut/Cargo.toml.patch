@@ -1,11 +1,11 @@
---- ../_drafts/spyrrow_cut/orig/spyrrow-0.10.0/Cargo.toml	2006-07-24 08:21:28.000000000 +0700
-+++ ../_drafts/spyrrow_cut/spyrrow-0.10.0/Cargo.toml	2026-12-19 17:31:27.458519600 +0700
+--- orig/spyrrow-0.10.0/Cargo.toml	2006-07-24 08:21:28.000000000 +0700
++++ spyrrow-0.10.0/Cargo.toml	2026-12-19 19:26:44.133554600 +0700
 @@ -1,13 +1,13 @@
  [package]
 -name = "spyrrow"
 -version = "0.10.0"
 +name = "spyrrow_cut"
-+version = "0.10.0+cut2"
++version = "0.10.0+cut3"
  edition = "2024"
  license = "MIT"
  readme = "README.md"

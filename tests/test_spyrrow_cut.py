@@ -3,7 +3,7 @@
 import pytest
 
 from nesting_core.engine.spyrrow_cut import load
-from nesting_core.strategies.strip import _dropOneSet
+from nesting_core.strategies.strip import _addOneSet, _dropOneSet
 
 
 def _lib():
@@ -69,3 +69,35 @@ def test_cpu_level_is_a_bool(monkeypatch):
     assert spyrrow_cut.cpuIsV3() in (True, False)
     monkeypatch.setenv("NESTING_SPARROW_GENERIC", "1")
     assert spyrrow_cut.cpuIsV3() is False
+
+
+def test_target_width_stops_early():
+    """With a target the run ends as soon as a feasible strip is that narrow, long before its time limit."""
+    import time
+
+    lib = _lib()
+    items = [lib.Item("0", [(0, 0), (40, 0), (40, 20), (0, 20)], demand=6, allowed_orientations=[0.0, 90.0])]
+    inst = lib.StripPackingInstance("t", 50.0, items)
+    cfg = lib.StripPackingConfig(total_computation_time=None, exploration_time=30, compression_time=5, seed=1,
+                                 num_workers=1, early_termination=False, target_width=200.0)
+    t0 = time.perf_counter()
+    sol = inst.solve(cfg)
+    assert sol.width <= 200.0
+    assert time.perf_counter() - t0 < 10
+
+
+def test_add_one_set_is_a_feasible_start():
+    """A fitted solution plus one set in columns right of it is accepted as the start of n + 1."""
+    lib = _lib()
+    outline = [(0.0, 0.0), (40.0, 0.0), (40.0, 20.0), (0.0, 20.0)]
+    units = [(outline, 2, [])]
+
+    def instance(n):
+        return lib.StripPackingInstance("t", 50.0, [lib.Item("0", outline, demand=2 * n, allowed_orientations=[0.0, 90.0])])
+
+    cfg = lib.StripPackingConfig(total_computation_time=None, exploration_time=2, compression_time=1, seed=1,
+                                 num_workers=1, early_termination=True)
+    sol = instance(2).solve(cfg)
+    start = _addOneSet(lib, sol, units, 50.0, None, [0.0, 90.0])
+    assert len(start.placed_items) == 6 and start.width > sol.width
+    assert len(instance(3).solve(cfg, initial_solution=start).placed_items) == 6

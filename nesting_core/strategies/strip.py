@@ -40,6 +40,10 @@ Options:
                  search as spyrrow, about 1.5-2x more work in the same time
     hold         a failed n whose strip is at most hold * L too long is tried again (warm) instead of n - 1 first;
                  the pieces inside the fabric still give whole sets meanwhile (0 = off)
+    climb        one path up instead of equal shares (needs fast, cut3 build): every pack stops as soon as it fits
+                 L; the next n = n + 1 starts from that layout plus one set in columns right of it and gets all the
+                 time left; a failed n drops one set (right-most pieces) and tries n - 1 with climb_first of the time
+    climb_first  share of the time left for the first pack and for each step down (default 0.4)
     warm         a failed n that is tried again goes on from its last sparrow solution (spyrrow initial_solution)
                  instead of starting from scratch with a new seed
     sp_small_step / sp_small_frac: rotation step for pieces smaller than small_frac x the largest one
@@ -60,7 +64,7 @@ from .common import setCount
 from .portfolio import _rawJson, layoutFromPoses
 
 STRATEGY_NAME = "strip"
-STRATEGY_VERSION = "013"  # bump when the results of this strategy change
+STRATEGY_VERSION = "014"  # bump when the results of this strategy change
 
 MIN_TRY_S = 5
 B_MAX_S = 60.0  # greedy B start: at most this long
@@ -154,6 +158,38 @@ def _dropOneSet(lib, solution, units, mode):
         if k not in drop
     ]
     return lib.StripPackingSolution(solution.width, kept)
+
+
+def _addOneSet(lib, solution, units, height, angle_step, angles, gap=1.2):
+    """The spyrrow_cut solution plus the pieces of one more set, in columns right of it (a feasible start for
+    n + 1), or None when a piece is taller than the strip in every allowed angle we try."""
+    if angles:
+        choices = [float(a) for a in angles]
+    elif angle_step and 90 % angle_step:
+        choices = [0.0]
+    else:
+        choices = [0.0, 90.0]
+    placed = [lib.PlacedItem(p.id, tuple(p.translation), p.rotation, p.reflected) for p in solution.placed_items]
+    x0, col_w, y = float(solution.width) + gap, 0.0, 0.0
+    for k, (outline, count, _) in enumerate(units):
+        best = None
+        for a in choices:
+            c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+            pts = [(c * x - s * y_, s * x + c * y_) for x, y_ in outline]
+            xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+            w, h = max(xs) - min(xs), max(ys) - min(ys)
+            if h <= height - 2 * gap and (best is None or w < best[1]):
+                best = (a, w, h, min(xs), min(ys))
+        if best is None:
+            return None
+        a, w, h, min_x, min_y = best
+        for _ in range(count):
+            if y + h > height - gap:  # next column
+                x0, col_w, y = x0 + col_w + gap, 0.0, 0.0
+            placed.append(lib.PlacedItem(str(k), (x0 - min_x, y + gap / 2 - min_y), a, False))
+            y += h + gap
+            col_w = max(col_w, w)
+    return lib.StripPackingSolution(x0 + col_w + gap, placed)
 
 
 def overflowArea(problem, poses):
@@ -257,6 +293,8 @@ def solve(
     cut_drop="one",
     fast=False,
     hold=0.0,
+    climb=False,
+    climb_first=0.4,
     **sparrow_kw,
 ):
     """Guess n, pack, and move n by what the strip length says: n_next ~ n * L / length.
@@ -308,6 +346,12 @@ def solve(
     n = max(best_n + 1, guess)
     lo = max(best_n, guess - 1)  # bisect: lo is taken as fitting, failed does not fit
     solutions = {}  # warm: n -> last spyrrow solution
+    if climb:  # climb keeps every solution: it starts n + 1 / n - 1 from them
+        if fast_lib is None:
+            raise ValueError("strip climb needs fast=True (spyrrow_cut with target_width)")
+        warm = True
+    fit_n, up = None, False  # climb: largest n whose pack fitted; up = this pack is the step n + 1 after a fit
+    strip_h = float(problem.L if transpose else problem.W) + (2 * HALF_GAP_MM if prebuffer else 0.0)
     k = 0
     while best_n < problem.n_max:
         if search == "bisect":
@@ -325,16 +369,24 @@ def solve(
         if search == "bisect":  # one share per probe still needed; the last probe gets all the time left
             probes = max(1, math.ceil(math.log2(failed - lo))) if failed - lo > 1 else 1
             share = left if probes == 1 else max(MIN_TRY_S, left / probes)
+        elif climb:
+            share = left if up else max(MIN_TRY_S, left * climb_first)
         else:
             share = left if k >= tries - 1 else max(MIN_TRY_S, left / (tries - k))
         items = n * set_pieces
         over_s = OVER_SAFETY * (SPARROW_OVER_S + over_rate * items)  # sparrow overruns: ask for less
         seconds = share - over_s
-        if seconds < MIN_TRY_S and k < tries - 1:  # too little for several tries: this one is the last
+        if seconds < MIN_TRY_S and k < tries - 1 and not climb:  # too little for several tries: this one is the last
             k = tries - 1
             seconds = left - over_s
         if seconds < MIN_TRY_S:
             break
+        initial = solutions.get(n) if warm else None
+        if climb and initial is None:
+            if up and fit_n in solutions:
+                initial = _addOneSet(fast_lib, solutions[fit_n], units, strip_h, angle_step, angles)
+            elif n + 1 in solutions:
+                initial = _dropOneSet(fast_lib, solutions[n + 1], units, "right")
         t_pack = time.perf_counter()
         args = (problem, n, seconds, seed + k, angles)
         kwargs = dict(
@@ -345,9 +397,10 @@ def solve(
             prebuffer=prebuffer,
             wide_disks=wide_disks,
             sparrow={key[3:]: v for key, v in sparrow_kw.items() if key.startswith("sp_")},
-            initial=solutions.get(n) if warm else None,
+            initial=initial,
             lib=fast_lib,
             out={} if warm else None,
+            **({"target": limit} if climb else {}),
         )
         warm_out = kwargs["out"]
         got_pack = _packWithin(args, kwargs, pack_deadline - post_s)
@@ -368,7 +421,15 @@ def solve(
                 best, best_n = layout, got
         if warm_out is not None and "solution" in warm_out:
             solutions[n] = warm_out["solution"]
-        if length <= limit:
+        if climb:
+            if length <= limit:
+                fit_n, up, n = n, True, n + 1
+            else:
+                failed, up = n, False
+                n = n - 1 if fit_n is None else fit_n + 1  # after a fit the same n + 1 again goes on from its solution
+                if fit_n is not None and n >= failed:
+                    up = True
+        elif length <= limit:
             lo = max(lo, n)
             n = max(best_n + 1, math.floor(n * limit / length))
         elif warm and length <= limit * (1 + hold):

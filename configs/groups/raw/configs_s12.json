@@ -1,0 +1,94 @@
+[
+  {
+    "id": "raw-s12-fast",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 6,
+      "fast": true
+    },
+    "why": "user 19/12 target 80%: climb = stop as soon as n fits L, then n + 1 from that layout plus one set with all the time left"
+  },
+  {
+    "id": "raw-s12-climb",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "fast": true,
+      "climb": true
+    },
+    "why": "user 19/12 target 80%: climb = stop as soon as n fits L, then n + 1 from that layout plus one set with all the time left"
+  },
+  {
+    "id": "raw-s12-climb-f30",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "fast": true,
+      "climb": true,
+      "climb_first": 0.3
+    },
+    "why": "user 19/12 target 80%: climb = stop as soon as n fits L, then n + 1 from that layout plus one set with all the time left"
+  },
+  {
+    "id": "raw-s12-climb-f55",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "fast": true,
+      "climb": true,
+      "climb_first": 0.55
+    },
+    "why": "user 19/12 target 80%: climb = stop as soon as n fits L, then n + 1 from that layout plus one set with all the time left"
+  },
+  {
+    "id": "raw-s12-climb-sr83",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.83,
+      "fast": true,
+      "climb": true
+    },
+    "why": "user 19/12 target 80%: climb = stop as soon as n fits L, then n + 1 from that layout plus one set with all the time left"
+  },
+  {
+    "id": "raw-s12-climb-ex95",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.95,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "fast": true,
+      "climb": true
+    },
+    "why": "user 19/12 target 80%: climb = stop as soon as n fits L, then n + 1 from that layout plus one set with all the time left"
+  }
+]
