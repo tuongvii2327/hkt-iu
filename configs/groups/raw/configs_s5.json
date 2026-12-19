@@ -1,0 +1,62 @@
+[
+  {
+    "id": "raw-s5-g25",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9
+    },
+    "why": "s3: warm beat g25 on half A (+0.0013, 25/11); check on half B, more tries for warm"
+  },
+  {
+    "id": "raw-s5-warm",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "warm": true
+    },
+    "why": "s3: warm beat g25 on half A (+0.0013, 25/11); check on half B, more tries for warm"
+  },
+  {
+    "id": "raw-s5-warm-t4",
+    "options": {
+      "angle_step": 90,
+      "tries": 4,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "warm": true
+    },
+    "why": "s3: warm beat g25 on half A (+0.0013, 25/11); check on half B, more tries for warm"
+  },
+  {
+    "id": "raw-s5-warm-t5",
+    "options": {
+      "angle_step": 90,
+      "tries": 5,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "warm": true
+    },
+    "why": "s3: warm beat g25 on half A (+0.0013, 25/11); check on half B, more tries for warm"
+  },
+  {
+    "id": "raw-s5-warm-seed1",
+    "options": {
+      "angle_step": 90,
+      "tries": 3,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "warm": true,
+      "seed": 1
+    },
+    "why": "s3: warm beat g25 on half A (+0.0013, 25/11); check on half B, more tries for warm"
+  }
+]
