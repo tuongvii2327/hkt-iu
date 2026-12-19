@@ -139,5 +139,30 @@
       "tries": 5
     },
     "why": "user 19/12: warm, free rotation, no greedy B, prebuffer, expl 0.9, seed 0; tries up at sr 0.86, start_ratio up/down at t5; vs g25 on raw half A"
+  },
+  {
+    "id": "raw-s8-warm-t5",
+    "options": {
+      "angle_step": 90,
+      "tries": 5,
+      "prebuffer": true,
+      "b_frac": 0.02,
+      "sp_expl_frac": 0.9,
+      "warm": true
+    },
+    "why": "user 19/12: warm, start_ratio 0.85, no greedy B, free rotation, tries 3-8; vs g25 and warm-t5 on raw half A"
+  },
+  {
+    "id": "raw-s8-sr85-nog-a90-t5",
+    "options": {
+      "tries": 5,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "warm": true,
+      "start_ratio": 0.85,
+      "greedy_start": false,
+      "angle_step": 90
+    },
+    "why": "user 19/12: warm, start_ratio 0.85, no greedy B, free rotation, tries 3-8; vs g25 and warm-t5 on raw half A"
   }
 ]
