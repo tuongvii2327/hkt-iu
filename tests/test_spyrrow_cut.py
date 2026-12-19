@@ -46,3 +46,26 @@ def test_overflow_area_counts_outside_and_overlap():
         strip.layoutFromPoses = orig
     # overlap: 50 (two) + 100 (three on one spot -> twice the 50 shared, plus the full copy) = sum - union
     assert abs(got - (400 - 250 + 50)) < 1e-6
+
+
+def test_fast_build_packs_like_spyrrow():
+    """The same instance, seed and evaluation budget give the same strip with spyrrow and the side build."""
+    import spyrrow
+
+    lib = _lib()
+    widths = []
+    for mod in (spyrrow, lib):
+        items = [mod.Item("0", [(0, 0), (40, 0), (40, 20), (0, 20)], demand=6, allowed_orientations=[0.0, 90.0])]
+        inst = mod.StripPackingInstance("t", 50.0, items)
+        cfg = mod.StripPackingConfig(total_computation_time=None, exploration_time=20, compression_time=5, seed=1,
+                                     num_workers=1, max_evaluations=2000, early_termination=False)
+        widths.append(inst.solve(cfg).width)
+    assert abs(widths[0] - widths[1]) < 1e-3
+
+
+def test_cpu_level_is_a_bool(monkeypatch):
+    from nesting_core.engine import spyrrow_cut
+
+    assert spyrrow_cut.cpuIsV3() in (True, False)
+    monkeypatch.setenv("NESTING_SPARROW_GENERIC", "1")
+    assert spyrrow_cut.cpuIsV3() is False

@@ -100,3 +100,9 @@ Thêm dữ liệu `data/groups-10000/{garment,concave,circles,long,max_polygon,m
 ### Cut theo diện tích R (s6, 19/12, [s012])
 - `cut_drop="area"`: xếp floor(r·n_max) bộ trong `cut_first`=0,8 thời gian; nếu dài hơn L: R = chồng lấp (Σ diện tích − diện tích hợp) + diện tích phần mảnh chìa ra ngoài vải; bỏ ceil(R / A_set) bộ một lần (right/mark), xếp tiếp warm với toàn bộ thời gian còn lại, cuối cùng chỉ giữ các bộ nằm trọn trong vải.
 - Tier s6 (495 file nửa A): g25, area-right r85/r90/r80, area-mark r85.
+
+### Sparrow nhanh hơn + hold (s10, 19/12, [e004 s013])
+- Chẩn đoán 40 file (sr86-t6): lần thử n+1 cuối thường chỉ dài hơn vải 0–4 %; ~10 % thời gian phí vào lần lùi về n−1. Sparrow còn nén tiếp được ở 100 s → bị giới hạn bởi thời gian.
+- spyrrow PyPI build không LTO, CPU gốc. Bản phụ `spyrrow_cut 0.10.0+cut2`: LTO + bản x86-64-v3 (AVX2) cho CPU hỗ trợ: cùng khối lượng việc, CPU time ≈ 0,6 lần PyPI.
+- Strip: `fast=True` dùng bản này; `hold=h`: n thất bại mà dài ≤ (1+h)·L thì nén tiếp n đó (warm) thay vì lùi n−1.
+- Tier s10 (nửa A): sr86-t6, fast, hold3, fast-hold3, fast-hold6.

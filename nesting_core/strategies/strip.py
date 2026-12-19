@@ -36,6 +36,10 @@ Options:
                  cut_drop "one" (default): one set per step as above; "area": one pack of cut_first of the time, then
                  R = overlap (sum of areas - area of their union) + piece area outside the fabric, drop ceil(R / set
                  area) sets at once, and pack again from what is left with all the time left (whole sets inside kept)
+    fast         sparrow from the side build spyrrow_cut (link-time optimized; x86-64-v3 wheel on AVX2 CPUs): the same
+                 search as spyrrow, about 1.5-2x more work in the same time
+    hold         a failed n whose strip is at most hold * L too long is tried again (warm) instead of n - 1 first;
+                 the pieces inside the fabric still give whole sets meanwhile (0 = off)
     warm         a failed n that is tried again goes on from its last sparrow solution (spyrrow initial_solution)
                  instead of starting from scratch with a new seed
     sp_small_step / sp_small_frac: rotation step for pieces smaller than small_frac x the largest one
@@ -56,7 +60,7 @@ from .common import setCount
 from .portfolio import _rawJson, layoutFromPoses
 
 STRATEGY_NAME = "strip"
-STRATEGY_VERSION = "012"  # bump when the results of this strategy change
+STRATEGY_VERSION = "013"  # bump when the results of this strategy change
 
 MIN_TRY_S = 5
 B_MAX_S = 60.0  # greedy B start: at most this long
@@ -251,6 +255,8 @@ def solve(
     cut_first=0.6,
     cut_mode="mark",
     cut_drop="one",
+    fast=False,
+    hold=0.0,
     **sparrow_kw,
 ):
     """Guess n, pack, and move n by what the strip length says: n_next ~ n * L / length.
@@ -282,6 +288,11 @@ def solve(
         _valid(problem, best, raw)
         check_rate = max((time.perf_counter() - t_check) / len(best.placed), 1e-4)
     limit = problem.W if transpose else problem.L
+    fast_lib = None
+    if fast:
+        from ..engine.spyrrow_cut import load
+
+        fast_lib = load()
     if cut:
         sparrow = {key[3:]: v for key, v in sparrow_kw.items() if key.startswith("sp_")}
         best, best_n = _cutSearch(
@@ -335,6 +346,7 @@ def solve(
             wide_disks=wide_disks,
             sparrow={key[3:]: v for key, v in sparrow_kw.items() if key.startswith("sp_")},
             initial=solutions.get(n) if warm else None,
+            lib=fast_lib,
             out={} if warm else None,
         )
         warm_out = kwargs["out"]
@@ -359,6 +371,8 @@ def solve(
         if length <= limit:
             lo = max(lo, n)
             n = max(best_n + 1, math.floor(n * limit / length))
+        elif warm and length <= limit * (1 + hold):
+            pass  # close: go on compressing the same n from its solution
         else:
             failed = n
             n = math.floor(n * limit / length)

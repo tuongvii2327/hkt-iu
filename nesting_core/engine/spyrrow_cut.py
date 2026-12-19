@@ -1,5 +1,7 @@
 """Load the side build `spyrrow_cut` (vendor/spyrrow_cut, see its README): spyrrow 0.10.0 whose solutions can be
-built by hand. Only the strip option `cut` uses it; the normal `spyrrow` stays as it is."""
+built by hand, compiled with link-time optimization; on x86_64 CPUs with AVX2 / FMA (x86-64-v3) a wheel built for
+that level is used (vendor/spyrrow_cut/x86_64_v3), about 1.5-2x faster for the same work. Used by the strip options
+`cut` and `fast`; the normal `spyrrow` stays as it is. Env NESTING_SPARROW_GENERIC=1 forces the generic wheel."""
 
 import os
 import platform
@@ -16,11 +18,34 @@ WHEEL_TAGS = {  # (sys.platform, machine) -> part of the wheel name
 }
 
 
+V3_FLAGS = {"avx", "avx2", "bmi1", "bmi2", "fma", "f16c", "movbe", "abm"}  # x86-64-v3 (abm holds lzcnt)
+
+
+def cpuIsV3():
+    """True when this x86_64 CPU runs x86-64-v3 code (Linux: /proc/cpuinfo flags; Windows: AVX2 present)."""
+    if platform.machine().lower() not in ("x86_64", "amd64") or os.environ.get("NESTING_SPARROW_GENERIC"):
+        return False
+    if sys.platform == "linux":
+        try:
+            for line in Path("/proc/cpuinfo").read_text().splitlines():
+                if line.startswith("flags"):
+                    return V3_FLAGS <= set(line.split(":", 1)[1].split())
+        except OSError:
+            return False
+        return False
+    if sys.platform == "win32":
+        import ctypes
+
+        return bool(ctypes.windll.kernel32.IsProcessorFeaturePresent(40))  # PF_AVX2_INSTRUCTIONS_AVAILABLE
+    return False
+
+
 def _wheel():
     tag = WHEEL_TAGS.get((sys.platform, platform.machine().lower()))
     if tag is None or sys.version_info[:2] != (3, 12):
         raise RuntimeError(f"spyrrow_cut: no wheel for {sys.platform} {platform.machine()} python {sys.version_info[:2]}")
-    for path in sorted(VENDOR_DIR.glob("spyrrow_cut-*.whl")):
+    folders = [VENDOR_DIR / "x86_64_v3", VENDOR_DIR] if cpuIsV3() else [VENDOR_DIR]
+    for path in [w for f in folders for w in sorted(f.glob("spyrrow_cut-*.whl"))]:
         if tag in path.name:
             return path
     raise RuntimeError(f"spyrrow_cut: wheel {tag} missing in {VENDOR_DIR}")

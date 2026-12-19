@@ -1,0 +1,78 @@
+[
+  {
+    "id": "raw-s10-sr86-t6",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 6
+    },
+    "why": "user 19/12 target 80% fabric: faster sparrow build (LTO, x86-64-v3) and hold (no step back to n-1 when close), vs s9 best sr86-t6"
+  },
+  {
+    "id": "raw-s10-fast",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 6,
+      "fast": true
+    },
+    "why": "user 19/12 target 80% fabric: faster sparrow build (LTO, x86-64-v3) and hold (no step back to n-1 when close), vs s9 best sr86-t6"
+  },
+  {
+    "id": "raw-s10-hold3",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 6,
+      "hold": 0.03
+    },
+    "why": "user 19/12 target 80% fabric: faster sparrow build (LTO, x86-64-v3) and hold (no step back to n-1 when close), vs s9 best sr86-t6"
+  },
+  {
+    "id": "raw-s10-fast-hold3",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 6,
+      "fast": true,
+      "hold": 0.03
+    },
+    "why": "user 19/12 target 80% fabric: faster sparrow build (LTO, x86-64-v3) and hold (no step back to n-1 when close), vs s9 best sr86-t6"
+  },
+  {
+    "id": "raw-s10-fast-hold6",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "tries": 6,
+      "fast": true,
+      "hold": 0.06
+    },
+    "why": "user 19/12 target 80% fabric: faster sparrow build (LTO, x86-64-v3) and hold (no step back to n-1 when close), vs s9 best sr86-t6"
+  }
+]

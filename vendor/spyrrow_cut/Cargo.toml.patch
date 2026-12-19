@@ -1,11 +1,11 @@
---- orig/spyrrow-0.10.0/Cargo.toml	2006-07-24 08:21:28.000000000 +0700
-+++ spyrrow-0.10.0/Cargo.toml	2026-12-19 07:41:53.149015600 +0700
+--- ../_drafts/spyrrow_cut/orig/spyrrow-0.10.0/Cargo.toml	2006-07-24 08:21:28.000000000 +0700
++++ ../_drafts/spyrrow_cut/spyrrow-0.10.0/Cargo.toml	2026-12-19 17:31:27.458519600 +0700
 @@ -1,13 +1,13 @@
  [package]
 -name = "spyrrow"
 -version = "0.10.0"
 +name = "spyrrow_cut"
-+version = "0.10.0+cut1"
++version = "0.10.0+cut2"
  edition = "2024"
  license = "MIT"
  readme = "README.md"
@@ -17,3 +17,13 @@
  crate-type = ["cdylib"]
  
  [dependencies]
+@@ -27,3 +27,9 @@
+ [features]
+ # PyO3 introspection data, only needed to generate the type stubs (scripts/generate_stubs.py)
+ stubs = ["pyo3/experimental-inspect"]
++simd = ["sparrow/simd"]
++
++[profile.release]
++opt-level = 3
++lto = "fat"
++codegen-units = 1
