@@ -94,5 +94,29 @@
       "greedy_start": false
     },
     "why": "user 19/12: warm, start_ratio 0.85, no greedy B, free rotation, tries 3-8; vs g25 and warm-t5 on raw half A"
+  },
+  {
+    "id": "raw-s7-sr90-nog-free-t5",
+    "options": {
+      "tries": 5,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "warm": true,
+      "start_ratio": 0.9,
+      "greedy_start": false
+    },
+    "why": "user 19/12: warm, start_ratio 0.85, no greedy B, free rotation, tries 3-8; vs g25 and warm-t5 on raw half A; start high and go down"
+  },
+  {
+    "id": "raw-s7-sr95-nog-free-t5",
+    "options": {
+      "tries": 5,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "warm": true,
+      "start_ratio": 0.95,
+      "greedy_start": false
+    },
+    "why": "user 19/12: warm, start_ratio 0.85, no greedy B, free rotation, tries 3-8; vs g25 and warm-t5 on raw half A; start high and go down"
   }
 ]
