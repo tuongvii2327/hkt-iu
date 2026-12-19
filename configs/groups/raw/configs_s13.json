@@ -1,0 +1,93 @@
+[
+  {
+    "id": "raw-s13-climb-sr80",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.8,
+      "fast": true,
+      "climb": true
+    },
+    "why": "user 19/12 target 80%: more climb variants (start ratio, exploration share, drop share, seed)"
+  },
+  {
+    "id": "raw-s13-climb-sr89",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.89,
+      "fast": true,
+      "climb": true
+    },
+    "why": "user 19/12 target 80%: more climb variants (start ratio, exploration share, drop share, seed)"
+  },
+  {
+    "id": "raw-s13-climb-ex80",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.8,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "fast": true,
+      "climb": true
+    },
+    "why": "user 19/12 target 80%: more climb variants (start ratio, exploration share, drop share, seed)"
+  },
+  {
+    "id": "raw-s13-climb-f40-seed1",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 1,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "fast": true,
+      "climb": true
+    },
+    "why": "user 19/12 target 80%: more climb variants (start ratio, exploration share, drop share, seed)"
+  },
+  {
+    "id": "raw-s13-climb-f20",
+    "options": {
+      "angle_step": 90,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "fast": true,
+      "climb": true,
+      "climb_first": 0.2
+    },
+    "why": "user 19/12 target 80%: more climb variants (start ratio, exploration share, drop share, seed)"
+  },
+  {
+    "id": "raw-s13-climb-a180",
+    "options": {
+      "angle_step": 180,
+      "prebuffer": true,
+      "sp_expl_frac": 0.9,
+      "seed": 0,
+      "warm": true,
+      "greedy_start": false,
+      "start_ratio": 0.86,
+      "fast": true,
+      "climb": true
+    },
+    "why": "user 19/12 target 80%: more climb variants (start ratio, exploration share, drop share, seed)"
+  }
+]

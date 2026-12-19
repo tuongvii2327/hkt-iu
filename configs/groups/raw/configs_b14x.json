@@ -1,0 +1,9 @@
+[
+  {
+    "id": "raw-b14x-120s-4t",
+    "options": {
+      "strategy": "portfolio"
+    },
+    "why": "user 19/12 exception: NFP B14 on 1000 raw, 120 s, 4 threads"
+  }
+]
